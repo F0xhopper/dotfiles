@@ -12,6 +12,7 @@ const NEVER = new Set([
   "__tests__", "__mocks__", "__snapshots__", "__fixtures__", "fixtures", "fixture", "testdata",
   "test", "tests", "e2e", "spec", "specs", "cypress", "playwright",
   "examples", "example", "samples", "sample", "demo", "demos", "templates", "template",
+  "playground", "playgrounds", "sandbox", "sandboxes", "benchmark", "benchmarks",
   "stories", ".storybook", "tmp", "temp", ".cache", "cache", "archive", "backup", "old", "legacy",
   "site-packages", "venv", ".venv", "target", "pods", "carthage", "deriveddata",
 ]);
@@ -19,7 +20,7 @@ const NEVER = new Set([
 // Folders that hold other people's logos: a file called "logo" there is not ours.
 const OTHERS = new Set([
   "data", "content", "contents", "uploads", "upload", "media", "clients", "client-logos",
-  "customers", "partners", "sponsors", "logos", "brands", "testimonials", "portfolio",
+  "customers", "partners", "sponsors", "brands", "testimonials", "portfolio",
   "team", "people", "authors", "users", "avatars", "posts", "blog", "press", "integrations",
 ]);
 
@@ -35,6 +36,17 @@ const USUAL = new Set([
   "build", "src-tauri/icons", "icons",
 ]);
 
+// Folders a project keeps its own identity in: a file there that carries the
+// project's name is its logo, whatever else the name says.
+const BRAND = new Set(["logo", "logos", "brand", "branding"]);
+
+// Folders that hold one icon at several sizes: Android densities, "48x48", "@2x".
+const SIZES = /(?:^|[-_.@])(?:(?:x{0,3}h|[lm]|tv|no|any)dpi(?:-v\d+)?|\d+x\d+|\d+(?:px|w)?|\dx|scalable)$/;
+
+// How many sibling folders must hold the same name before it is taken for a set
+// of other things' icons (integrations, plugins, sample apps).
+const SET = 3;
+
 // A file name without its extension, lower-case -> [score, kind]. First match wins.
 const NAMES = [
   [/^icon$/, 100, "icon"],
@@ -46,6 +58,8 @@ const NAMES = [
   [/^ic_launcher(?:_round)?$/, 60, "launcher"],
   [/^mstile-\d+x\d+$/, 50, "sized"],
 ];
+// "favicon" as a word anywhere in the name: "favicon-dark", "5f3a_Favicon-9c1e".
+const FAVICON = /(?:^|[^a-z])favicon(?:[^a-z]|$)/;
 
 const squash = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
@@ -59,18 +73,49 @@ function classify(stem, dirs, repo) {
   for (const [pattern, score, kind] of NAMES) if (pattern.test(stem)) return [score, kind];
   // Xcode: every PNG in AppIcon.appiconset is the app's icon at some size.
   if (dirs[dirs.length - 1]?.endsWith(".appiconset")) return [75, "sized"];
+  // Linux desktops: "hicolor/<size>/apps/<app id>.svg" is the app's icon.
+  if (dirs[dirs.length - 1] === "apps" && dirs.includes("hicolor")) return [75, "launcher"];
   // "acme-logo.png", "Acme_Icon.svg": a logo that carries the project's own name.
   const flat = squash(stem);
   const own = squash(repo ?? "");
-  if (own.length >= 3 && flat.includes(own) && /logo|icon|mark|brand/.test(flat)) return [78, "logo"];
+  if (own.length >= 3 && flat.includes(own)) {
+    if (/logo|icon|mark|brand/.test(flat)) return [78, "logo"];
+    // "logo/acme-term.svg", "branding/acme.png": named for the project, kept with its identity.
+    if (dirs.some((dir) => BRAND.has(dir))) return [74, "logo"];
+  }
+  if (FAVICON.test(stem)) return [76, "favicon"];
   return null;
+}
+
+// The same name in three or more sibling folders of one project is a set of
+// other things' icons, not the project's own: "integrations/*/icon.svg". Folders
+// that differ only by size hold one icon. A conventional folder is never part of
+// a set, nor is the folder the space sits in.
+function sets(found) {
+  const groups = new Map(); // the path with one folder left open -> [candidate, that folder]
+  for (const item of found) {
+    if (item.usual) continue;
+    const parts = item.inner.split("/");
+    parts.forEach((part, at) => {
+      const open = parts.map((name, i) => (i === at ? "*" : name)).join("/");
+      const key = `${item.root}${open}/${item.stem}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push([item, part]);
+    });
+  }
+  const out = new Set();
+  for (const members of groups.values()) {
+    if (members.length < SET || members.every(([, part]) => SIZES.test(part))) continue;
+    for (const [item] of members) if (!item.near) out.add(item);
+  }
+  return out;
 }
 
 // paths: files relative to the repo root, "/" separated.
 // repo:  the project's name, to spot "acme-logo.png".
 // under: where the space sits inside the repo ("apps/web"), "" at its root.
 export function rank(paths, { repo = "", under = "", limit = 8 } = {}) {
-  const here = under.replace(/^\/+|\/+$/g, "");
+  const here = under.replace(/^\/+|\/+$/g, "").toLowerCase();
   const found = [];
   for (const path of paths) {
     const parts = path.split("/");
@@ -90,22 +135,28 @@ export function rank(paths, { repo = "", under = "", limit = 8 } = {}) {
     const dir = dirs.join("/");
     const root = ROOTS.exec(`${dir}/`)?.[0] ?? "";
     const inner = dir.slice(root.length).replace(/\/$/, "");
+    const usual = USUAL.has(inner) || Boolean(dirs[dirs.length - 1]?.endsWith(".appiconset"));
+    const near = Boolean(here) && (dir === here || dir.startsWith(`${here}/`));
     let score = base + EXT_BONUS[ext];
     if (kind === "sized" || kind === "touch") score += Math.min(statedSize(stem), 512) / 64;
-    if (USUAL.has(inner) || dirs[dirs.length - 1]?.endsWith(".appiconset")) score += 10;
+    if (usual) score += 10;
     score -= 2 * dirs.length;
     if (/^(?:docs|website)\//.test(root)) score -= 6;
-    if (here && (dir === here || dir.startsWith(`${here}/`))) score += 15;
-    found.push({ path, score, kind, ext });
+    if (near) score += 15;
+    found.push({ path, score, kind, ext, stem, root, inner, usual, near });
   }
+  const set = sets(found);
   return found
+    .filter((item) => !set.has(item))
     .sort((a, b) => b.score - a.score || a.path.length - b.path.length || (a.path < b.path ? -1 : 1))
-    .slice(0, limit);
+    .slice(0, limit)
+    .map(({ path, score, kind, ext }) => ({ path, score, kind, ext }));
 }
 
 // The git pathspecs that list every file rank() could accept, and little else.
 export const PATHSPECS = [
   "*icon*", "*logo*", "*mark.*", "symbol.*", "emblem.*", "ic_launcher*", "mstile-*", "android-chrome-*",
+  "logo/**", "logos/**", "brand/**", "branding/**", "hicolor/**",
 ].map((glob) => `:(icase,glob)**/${glob}`);
 
 // Folders worth listing when the project is not a git repo.

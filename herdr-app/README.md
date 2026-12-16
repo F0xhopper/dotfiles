@@ -39,8 +39,9 @@ files inside its home, and rewrites `settings.json` itself. Edit in
 | `config/mods/markdown-panel` | Markdown viewer and editor. By jlopezlira ([herdr-kanso](https://github.com/jlopezlira/herdr-kanso)) with Johannes Hund's [herdr-md-review](https://github.com/h0ru5/herdr-md-review) changes, Apache-2.0. |
 
 The two gallery mods are vendored as installed, unformatted, so they can be
-diffed against upstream. `signa` and `sheet-side-signa` are kept as installed
-too. A clone gets no app updates: after one, clone `sheet-side` and `main`
+diffed against upstream. `signa`, `sheet-side-signa` and `main-signa.json` are
+kept as installed too; the Signa repo holds all three and is their source. A
+clone gets no app updates: after one, clone `sheet-side` and `main`
 again and repeat the edit (Signa's `RECIPE.md`, "Built from", has the steps). The `mono-*` mods borrow their icons from the shipped
 `pane` and `workspace-chrome` mods (`mods/pane/*.svg`,
 `mods/workspace-chrome/*.svg`); if an app update drops one, an icon goes blank

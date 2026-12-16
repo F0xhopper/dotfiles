@@ -1,3 +1,6 @@
+// Changed for Signa (github.com/F0xhopper/signa) from the `sheet-side` mod that ships with
+// Herdr 0.1.21, Apache-2.0: a space's mark is drawn by spaceMark, below, and can be a logo.
+//
 // Workspace spaces adapted from Herdr's shipped spaces mod. Worktrees sit under their checkout,
 // grouped by machine when more than one is known. After a space's name, the repo
 // its first terminal is in now, only where unusual: branch, ahead/behind. Agent state lives in the agents list, not here. Click to

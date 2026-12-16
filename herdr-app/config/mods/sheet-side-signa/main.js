@@ -1,3 +1,6 @@
+// Changed for Signa (github.com/F0xhopper/signa) from the `sheet-side` mod that ships with
+// Herdr 0.1.21, Apache-2.0: the machines popup opens this copy of the mod.
+
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { agents, checking, keys, layout, openOverlay, props, run, spaces, theme, updates, window } from "herdr";
