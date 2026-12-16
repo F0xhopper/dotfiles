@@ -1,0 +1,26 @@
+# ~/.config/git/config, linked from ~/Projects/dotfiles/git/config.
+# Identity stays in ~/.gitconfig, which is not tracked and wins over this file.
+
+[init]
+	defaultBranch = main
+[core]
+	editor = nvim
+[pull]
+	rebase = true          # no merge commits from a plain `git pull`
+[rebase]
+	autoStash = true       # carry uncommitted work across a rebase
+[push]
+	autoSetupRemote = true # first push of a branch needs no -u
+[fetch]
+	prune = true           # drop remote branches that were deleted
+[diff]
+	algorithm = histogram
+	colorMoved = default
+[merge]
+	conflictStyle = zdiff3 # conflicts show the common ancestor too
+[rerere]
+	enabled = true         # remember how a conflict was resolved
+[branch]
+	sort = -committerdate
+[commit]
+	verbose = true         # show the diff while writing the message

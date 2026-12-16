@@ -1,46 +1,45 @@
 #!/bin/bash
+# dev: open the current project as a Herdr space.
+#
+#   tab "dev"     Neovim on the left, Claude on the right
+#   tab "server"  an empty shell for the dev server, logs, git
+#
+# Run from inside a project folder. If a space for this folder is already
+# open, it is shown instead of making a second one. In Claude, /ide connects
+# to the Neovim beside it (claudecode.nvim), so Claude sees the open file and
+# selection and its edits arrive in Neovim as diffs.
+#
+# DEV_FOCUS=false makes the space without switching to it.
 
-# =============================================
-# Smart tmux dev session creator
-# Usage: Run `dev` from inside any project directory
-# =============================================
+set -euo pipefail
 
-SESSION_NAME=$(basename "$(pwd)")
-PROJECT_DIR="$(pwd)"
+dir="$(pwd -P)"
+name="$(basename "$dir")"
+focus="${DEV_FOCUS:-true}"
 
-# Check if session already exists
-if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
-    echo "✅ Session '$SESSION_NAME' already exists. Attaching..."
-    tmux attach-session -t "$SESSION_NAME"
-    exit 0
+command -v herdr-app >/dev/null || { echo "dev: herdr-app is not on PATH; open Herdr once and it links itself." >&2; exit 1; }
+command -v jq >/dev/null || { echo "dev: needs jq (brew install jq)." >&2; exit 1; }
+spaces="$(herdr-app ls 2>/dev/null)" || { echo "dev: the Herdr window is not open. Start Herdr, then run dev again." >&2; exit 1; }
+
+existing="$(jq -r --arg f "$dir" '.spaces[] | select(.folder == $f) | .id' <<<"$spaces" | head -1)"
+if [[ -n "$existing" ]]; then
+  herdr-app do space.select --id "$existing" >/dev/null
+  echo "dev: showing the open space for $name"
+  exit 0
 fi
 
-echo "🚀 Creating new tmux session: $SESSION_NAME"
-echo "📂 Project directory: $PROJECT_DIR"
+# Each program runs under a login shell that stays behind when it exits, so
+# quitting Neovim or Claude leaves a prompt rather than closing the pane.
+keep() { jq -cn --arg c "$1; exec zsh -l" '["zsh", "-lic", $c]'; }
 
-# Create new session + first window (dev)
-tmux new-session -d -s "$SESSION_NAME" -c "$PROJECT_DIR" -n "dev"
+made="$(herdr-app do space.new --name "$name" --folder "$dir" --tab dev --argv "$(keep 'nvim .')" --focus "$focus")"
+space="$(jq -r '.space // empty' <<<"$made")"
+# space.new reports the space; its first pane is read back from the window.
+pane="$(jq -r '.pane // empty' <<<"$made")"
+[[ -n "$pane" || -z "$space" ]] || pane="$(herdr-app ls | jq -r --arg s "$space" '.spaces[] | select(.id == $s) | .tabs[0].terminals[0].pane // empty')"
+[[ -n "$space" && -n "$pane" ]] || { echo "dev: could not make the space: $made" >&2; exit 1; }
 
-# Split horizontally: Left = nvim, Right = Claude
-tmux split-window -h -c "$PROJECT_DIR"
+herdr-app do pane.split --direction right --pane "$pane" --argv "$(keep 'claude')" >/dev/null
+herdr-app do tab.new --name server --space "$space" --folder "$dir" --focus false >/dev/null
 
-# Left pane (0): nvim with project
-tmux send-keys -t "$SESSION_NAME:dev.0" "nvim ." C-m
-
-# Right pane (1): Claude
-tmux send-keys -t "$SESSION_NAME:dev.1" "claude" C-m
-
-# Second window: Server (empty, ready for you to run server manually)
-tmux new-window -t "$SESSION_NAME" -n "server" -c "$PROJECT_DIR"
-
-# Optional third window for logs, git, etc.
-tmux new-window -t "$SESSION_NAME" -n "logs" -c "$PROJECT_DIR"
-
-# Final layout
-tmux select-window -t "$SESSION_NAME:dev"
-tmux select-pane -t "$SESSION_NAME:dev.0"
-tmux resize-pane -t "$SESSION_NAME:dev.0" -x 65   # Left pane wider
-
-echo "✅ Session '$SESSION_NAME' created!"
-echo "→ nvim on left | Claude on right | Server window ready"
-tmux attach-session -t "$SESSION_NAME"
+echo "dev: opened $name (Neovim | Claude, plus a server tab). In Claude, run /ide to connect to Neovim."

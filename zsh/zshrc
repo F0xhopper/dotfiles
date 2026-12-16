@@ -1,0 +1,45 @@
+# ~/.zshrc, linked from ~/Projects/dotfiles/zsh/zshrc.
+# PATH for Homebrew is set in ~/.zprofile, cargo in ~/.zshenv.
+
+# --- editor -----------------------------------------------------------------
+# Git commits, Claude Code's external editor (ctrl+g) and anything else that
+# asks for an editor open Neovim.
+export EDITOR=nvim
+export VISUAL=nvim
+
+# --- path -------------------------------------------------------------------
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.config/emacs/bin:$PATH"
+
+# --- history ----------------------------------------------------------------
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY          # one history across every pane
+setopt HIST_IGNORE_ALL_DUPS   # keep only the latest copy of a command
+setopt HIST_IGNORE_SPACE      # a leading space keeps a command out of history
+setopt HIST_REDUCE_BLANKS
+
+# --- plugins ----------------------------------------------------------------
+# HOMEBREW_PREFIX comes from `brew shellenv` in ~/.zprofile, which saves
+# running `brew --prefix` three times on every new shell.
+_brew="${HOMEBREW_PREFIX:-/opt/homebrew}"
+source "$_brew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+source "$_brew/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+source "$_brew/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh"
+unset _brew
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+# --- aliases ----------------------------------------------------------------
+alias v=nvim
+alias lg=lazygit
+alias g=git
+alias gs='git status --short --branch'
+alias gd='git diff'
+alias gl='git log --oneline --graph --decorate -20'
+alias c=claude
+alias cr='claude --resume'    # pick a past session to carry on
+alias dots='cd ~/Projects/dotfiles'
+alias vault='cd "$HOME/Documents/Eden'\''s Main Brain Remote"'
+
+# Herdr shell integration, tracked in the dotfiles repo.
+source "$HOME/Projects/dotfiles/herdr/shell.zsh"
