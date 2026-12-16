@@ -15,9 +15,10 @@
 -- local addition to preserve any more; re-copy after upgrading the plugin.
 -- In the app, the `nav` mod (~/.config/herdr-app/mods/nav) is what forwards
 -- ctrl+h/j/k/l here while Neovim has focus.
--- It lives in after/plugin so it loads last and wins over the <C-h/j/k/l> maps
--- in lua/plugins/tmux.lua; vim-tmux-navigator still loads on its TmuxNavigate*
--- commands, which is the fallback path below when running under tmux.
+-- It lives in after/plugin so it loads last and wins over any other
+-- <C-h/j/k/l> maps. vim-tmux-navigator is no longer installed, so the tmux
+-- branch below does nothing here (its pcall swallows the missing command);
+-- it is kept only so the body stays a verbatim copy of upstream.
 
 local function nav(wincmd, dir)
   local prev = vim.api.nvim_get_current_win()

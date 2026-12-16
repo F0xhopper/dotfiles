@@ -68,7 +68,7 @@ gaps.outer.top        = 3
 # Find bundle IDs with: aerospace list-apps
 # ---------------------------------------------------------------------------
 on-window-detected = [
-    # 1 = terminal (nvim + tmux live here)
+    # 1 = terminal (Herdr, with Neovim and Claude inside)
     # during-aerospace-startup limits these to sorting windows that already
     # existed when AeroSpace launched. Windows opened afterward (dock,
     # spotlight, alt-b, alt-t, ...) stay on whatever workspace you're on.

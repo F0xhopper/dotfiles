@@ -3,6 +3,5 @@
 
 # But still track the package folders
 !nvim/
-!tmux/
 !zathura/
 !*/
