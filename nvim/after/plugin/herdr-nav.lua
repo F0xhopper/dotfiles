@@ -2,17 +2,22 @@
 --
 -- Seamless <C-h/j/k/l> navigation between Neovim splits and herdr panes: move
 -- between Neovim splits, and at a split edge hand off to herdr so focus crosses
--- into the neighbouring herdr pane. When not inside herdr it falls back to tmux
--- (if any) or plain wincmd, so a tmux setup keeps working.
+-- into the neighbouring herdr pane, in the herdr TUI or the Herdr desktop app.
+-- When not inside herdr it falls back to tmux (if any) or plain wincmd, so a
+-- tmux setup keeps working.
 --
--- Verbatim copy of editor/nvim.lua from the herdr plugin
--- (github.com/paulbkim-dev/vim-herdr-navigation), which is installed via
--- `herdr plugin install` and bound to ctrl+h/j/k/l in ~/.config/herdr/config.toml.
+-- Everything from `local function nav` down is a verbatim copy of
+-- editor/nvim.lua from the herdr plugin
+-- (github.com/paulbkim-dev/vim-herdr-navigation, at the commit pinned in
+-- ../../../herdr/plugins.txt), which is installed via `herdr plugin install`
+-- and bound to ctrl+h/j/k/l in ~/.config/herdr/config.toml. Upstream has
+-- carried the Herdr app branch (HC_TERMINAL_ID) since 7873100, so there is no
+-- local addition to preserve any more; re-copy after upgrading the plugin.
+-- In the app, the `nav` mod (~/.config/herdr-app/mods/nav) is what forwards
+-- ctrl+h/j/k/l here while Neovim has focus.
 -- It lives in after/plugin so it loads last and wins over the <C-h/j/k/l> maps
 -- in lua/plugins/tmux.lua; vim-tmux-navigator still loads on its TmuxNavigate*
 -- commands, which is the fallback path below when running under tmux.
--- Re-copy this file after upgrading the herdr plugin, keeping the Herdr app
--- branch (HC_TERMINAL_ID) below, which is a local addition.
 
 local function nav(wincmd, dir)
   local prev = vim.api.nvim_get_current_win()
@@ -30,9 +35,6 @@ local function nav(wincmd, dir)
     -- globally focused pane, which is not necessarily the one we are in.
     vim.fn.system({ herdr, "pane", "focus", "--direction", dir, "--pane", vim.env.HERDR_PANE_ID })
   elseif vim.env.HC_TERMINAL_ID and vim.env.HC_TERMINAL_ID ~= "" then
-    -- Local addition (not in the plugin's nvim.lua; keep it when re-copying):
-    -- inside the Herdr app, whose `nav` mod (~/.config/herdr-app/mods/nav)
-    -- forwards ctrl+h/j/k/l here while Neovim has focus.
     vim.fn.system({ "herdr-app", "do", "pane.go", "--direction", dir })
   elseif vim.env.TMUX and vim.env.TMUX ~= "" then
     local tmux = { left = "Left", down = "Down", up = "Up", right = "Right" }

@@ -8,13 +8,13 @@
 # Build-time needs: node (radar, worktree-setup), cargo (focus-notify),
 # alerter (focus-notify, installed by install.sh).
 
-paulbkim-dev/vim-herdr-navigation  820d48f5d9c9a7dece6a4bebfa3982ec30bbfbb7  # ctrl+h/j/k/l across herdr panes and nvim splits
-hhdebb/herdr-radar                 3e72fe2c22a30c983fc68f11144a94a9ae442f17  # owns the sidebar: grouping, held done/blocked marks
-jeffarese/herdr-bar                261de9b0441a6972941414bbf16eb4f5df27ac34  # prefix+space fuzzy jump
-qu8n/herdr-automatic-rename        f4f1b90827a2e9b4757d2df9673590ddbfa8a4b5  # tab names from process / agent task
-senna-lang/herdr-agent-usage       e23335783332affee95307bdd75b21a4f62736e1  # prefix+u limits pane, low-allowance toasts
-yankewei/herdr-focus-notify        ad597302ee5680aa6eb9fd7de400e60652d5b9cb  # clickable macOS notifications for blocked/done
-persiyanov/herdr-reviewr           a253b1bfe4b34182af3204b7fcc42ccfed1b87d9  # prefix+d review agent diffs
-ChmaraX/herdr-gitview              e8e7d3a63606ea109e9618b4ba9e9a1b57d7efe2  # prefix+shift+g / prefix+ctrl+g git view
-ChmaraX/herdr-nvim                 3ca867153baad10d658f731ad8dcdd1d4a1fc1c2  # prefix+i nvim sidebar, prefix+f file picker
+paulbkim-dev/vim-herdr-navigation  7873100eb47212269005c693effb2a844986b30f  # ctrl+h/j/k/l across herdr panes and nvim splits
+hhdebb/herdr-radar                 8619655557a4d2c2852e819d424e4af4ed83e4b1  # owns the sidebar: grouping, held done/blocked marks
+jeffarese/herdr-bar                70b6391dbf37f686c02fcafbb6e009a1672ac530  # prefix+space fuzzy jump
+qu8n/herdr-automatic-rename        a99754357fdea3119c430fd0cad822eef9047895  # tab names from process / agent task
+senna-lang/herdr-agent-usage       5e157a7cacd1d0a6ed7a861daa99abf1f04175a5  # prefix+u limits pane, low-allowance toasts
+yankewei/herdr-focus-notify        b1ab3b4daca351c7dbb7111bb29677d0924f3eb6  # clickable macOS notifications for blocked/done
+persiyanov/herdr-reviewr           bb71050caa5d3a0b1a414527783eb7a772447f9f  # prefix+d review agent diffs
+ChmaraX/herdr-gitview              ec167de276ce591a041a460c39027fcf7e0c73cd  # prefix+shift+g / prefix+ctrl+g git view
+ChmaraX/herdr-nvim                 7c6af25a9344cd01c7e20f6ff0305fc7753ade6b  # prefix+i nvim sidebar, prefix+f file picker
 tdi/herdr-worktree-setup           c13ef573452b211b6097ddd0ce197be88e9a4b53  # .env copy + pnpm install in new worktrees

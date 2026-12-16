@@ -9,12 +9,7 @@ local highlight_groups = {
   "SignColumn",
 }
 
-vim.opt.autoread = true
-
-vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
-  pattern = "*",
-  command = "checktime",
-})
+-- autoread and its checktime autocmd live in lua/config/options.lua.
 
 for _, group in ipairs(highlight_groups) do
   vim.api.nvim_set_hl(0, group, { bg = "none" })
