@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Signa",
+  "overlay": { "kind": "dialog", "width": 620, "height": 0.7 },
+  "palette": [
+    {
+      "title": "Signa: choose logos",
+      "command": "mod.open",
+      "args": { "name": "signa" },
+      "words": "logo icon favicon space mark monogram letters"
+    }
+  ]
+}

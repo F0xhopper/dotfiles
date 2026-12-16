@@ -32,11 +32,16 @@ files inside its home, and rewrites `settings.json` itself. Edit in
 | `config/mods/mono-pane` | Pane header: program, folder, branch, status; split, zoom and close on the focused pane. |
 | `config/mods/mono-status` | Status bar: machine, space, branch, agent counts, Files and Changes toggles. |
 | `config/mods/nav` | Invisible. Handles `ctrl+h/j/k/l` and the panel toggles, and sets the Dock badge to the number of blocked agents. |
+| `config/layouts/main-signa.json` | Herdr's default layout (`main`, cloned at 0.1.21) with the Signa sidebar and the invisible Signa block. |
+| `config/mods/signa` | [Signa](https://github.com/F0xhopper/signa): each space shows its project's own logo, or two letters. Mine; that repo is the source, this is the installed copy. |
+| `config/mods/sheet-side-signa` | Herdr's shipped sidebar (`sheet-side`, cloned at 0.1.21) with one edit in `spaces.js` so it draws Signa's marks. |
 | `config/mods/live-ports` | Listening ports per space, in the status bar. By VladTemp27, from [herdr-mods](https://github.com/VladTemp27/herdr-mods), Apache-2.0. |
 | `config/mods/markdown-panel` | Markdown viewer and editor. By jlopezlira ([herdr-kanso](https://github.com/jlopezlira/herdr-kanso)) with Johannes Hund's [herdr-md-review](https://github.com/h0ru5/herdr-md-review) changes, Apache-2.0. |
 
 The two gallery mods are vendored as installed, unformatted, so they can be
-diffed against upstream. The `mono-*` mods borrow their icons from the shipped
+diffed against upstream. `signa` and `sheet-side-signa` are kept as installed
+too. A clone gets no app updates: after one, clone `sheet-side` and `main`
+again and repeat the edit (Signa's `RECIPE.md`, "Built from", has the steps). The `mono-*` mods borrow their icons from the shipped
 `pane` and `workspace-chrome` mods (`mods/pane/*.svg`,
 `mods/workspace-chrome/*.svg`); if an app update drops one, an icon goes blank
 and that path is where to look.
