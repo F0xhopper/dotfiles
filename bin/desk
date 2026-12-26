@@ -1,0 +1,81 @@
+#!/bin/bash
+# desk: open the orchestrator, the one agent to talk to about what there is to do.
+#
+# It runs in the Obsidian vault as the agent defined in
+# .claude/agents/orchestrator.md, in its own Herdr space called "desk", first in
+# the sidebar. It reads today's daily note, this week's note and the Herdr
+# agents, and hands work to those agents when asked.
+#
+#   no desk space yet          makes it and starts the orchestrator
+#   desk space open            shows it
+#   Claude was quit in it      starts the orchestrator again
+#
+# Each start is a new conversation: the notes are its memory, and it reads them
+# first. `claude --resume` in the desk pane brings an old one back.
+#
+# DESK_FOCUS=false opens it without switching to it.
+# DESK_EFFORT=high gives it more thinking (default medium).
+# DESK_VAULT=/path points it at another vault.
+
+set -euo pipefail
+
+vault="${DESK_VAULT:-}"
+[[ -n "$vault" ]] || vault="$HOME/Documents/Eden's Main Brain Remote"
+name="desk"
+focus="${DESK_FOCUS:-true}"
+# Run from the vault root, so these paths stay relative and need no quoting.
+# Medium effort keeps it quick: it reads notes and passes messages. The effort
+# has to be set here; the agent file's own effort field is not applied to a
+# main session.
+start="claude --agent orchestrator --effort ${DESK_EFFORT:-medium} --settings .claude/orchestrator/settings.json"
+
+die() { echo "desk: $*" >&2; exit 1; }
+
+command -v herdr-app >/dev/null || die "herdr-app is not on PATH; open Herdr once and it links itself."
+command -v hc >/dev/null || die "hc is not on PATH."
+command -v jq >/dev/null || die "needs jq (brew install jq)."
+[[ -f "$vault/.claude/agents/orchestrator.md" ]] || die "no orchestrator agent in $vault/.claude/agents."
+spaces="$(herdr-app ls 2>/dev/null)" || die "the Herdr window is not open. Start Herdr, then run desk again."
+
+# The program runs under a login shell that stays behind when it exits, so
+# quitting Claude leaves a prompt rather than closing the pane.
+argv="$(jq -cn --arg c "$start; exec zsh -l" '["zsh", "-lic", $c]')"
+
+space="$(jq -r --arg n "$name" '.spaces[] | select(.name == $n) | .id' <<<"$spaces" | head -1)"
+
+if [[ -n "$space" ]]; then
+  terminal="$(jq -r --arg s "$space" '.spaces[] | select(.id == $s) | .tabs[0].terminals[0].terminal // empty' <<<"$spaces")"
+  # An agent reports a status; a pane left at a shell prompt has none.
+  status="$(hc get "$terminal" 2>/dev/null | jq -r '.status.state // empty' || true)"
+  if [[ -n "$status" ]]; then
+    [[ "$focus" == "false" ]] || herdr-app do space.select --id "$space" >/dev/null
+    echo "desk: the orchestrator is open ($status)"
+    exit 0
+  fi
+  if [[ "${HC_TERMINAL_ID:-}" == "$terminal" ]]; then
+    # Run from the desk's own prompt: start it again right here.
+    cd "$vault"
+    exec zsh -lic "$start; exec zsh -l"
+  fi
+  # Only a shell is left in it. Replace the space rather than typing into it.
+  herdr-app do space.close --id "$space" --confirmed true >/dev/null
+fi
+
+made="$(herdr-app do space.new --name "$name" --folder "$vault" --tab "$name" --argv "$argv" --focus "$focus")"
+space="$(jq -r '.space // empty' <<<"$made")"
+terminal="$(jq -r '.terminal // empty' <<<"$made")"
+[[ -n "$space" ]] || die "could not make the space: $made"
+# space.new reports the space; its terminal is read back from the window if not.
+[[ -n "$terminal" ]] || terminal="$(herdr-app ls | jq -r --arg s "$space" '.spaces[] | select(.id == $s) | .tabs[0].terminals[0].terminal // empty')"
+
+herdr-app do space.move --id "$space" --index 1 >/dev/null || true
+# The window takes a moment to register a new terminal, so the pin is retried.
+# It only orders the sidebar; the desk works the same without it.
+if [[ -n "$terminal" ]]; then
+  for _ in 1 2 3 4 5 6; do
+    herdr-app do terminal.pin --terminal "$terminal" --pinned true >/dev/null 2>&1 && break
+    sleep 0.5
+  done
+fi
+
+echo "desk: opened the orchestrator. It starts by briefing you."

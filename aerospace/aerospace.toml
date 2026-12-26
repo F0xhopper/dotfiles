@@ -183,6 +183,10 @@ on-window-detected = [
     r = ['flatten-workspace-tree', 'mode main']
     f = ['layout floating tiling', 'mode main']
     backspace = ['close-all-windows-but-current', 'mode main']
+    # Restart AeroSpace and put the windows back on their workspaces. For when
+    # windows are still sized for a monitor that has been unplugged; sketchybar
+    # runs the same script by itself on wake (the reason is in the script).
+    m = ['mode main', 'exec-and-forget /Users/edenfoxphillips/Projects/dotfiles/bin/aerospace-fix-monitors --force']
 
     # Merge the focused window into the neighbouring container.
     alt-shift-h = ['join-with left', 'mode main']

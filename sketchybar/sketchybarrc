@@ -126,5 +126,16 @@ sketchybar --add item airpods right \
                  script="$PLUGIN_DIR/airpods.sh" \
            --subscribe airpods system_woke
 
+# ------------------------------------------------- AeroSpace monitor fix
+# Draws nothing. On wake and on display change it runs the check that restarts
+# AeroSpace if it is still tiling for a monitor that has gone (the reason is in
+# the script). updates=on keeps a hidden item's script running.
+sketchybar --add item aerospace_monitor_fix right \
+           --set aerospace_monitor_fix \
+                 drawing=off \
+                 updates=on \
+                 script="$HOME/.local/bin/aerospace-fix-monitors" \
+           --subscribe aerospace_monitor_fix system_woke display_change
+
 # ---------------------------------------------------------------- go
 sketchybar --update

@@ -1,0 +1,142 @@
+#!/bin/bash
+# aerospace-fix-monitors: restart AeroSpace when it is laying windows out for a
+# monitor that is no longer there, and put every window back on its workspace.
+#
+# The bug (AeroSpace 0.22.2-Beta, Sources/AppBundle/tree/Monitor.swift):
+# AeroSpace caches each monitor's name and size under the position of its
+# top-left corner, and refreshes that cache only when the number of displays
+# changes or a display appears at a corner it has not seen. The main display is
+# always at (0,0). So when one display replaces another and the count stays the
+# same, the old record is kept: close the lid, unplug the ultrawide, open the
+# lid, and windows are still tiled 3440 wide on the laptop screen. Reloading the
+# config does not touch the cache; only a restart clears it.
+#
+#   aerospace-fix-monitors           restart only if the cache is stale
+#   aerospace-fix-monitors --force   restart whatever the state
+#   aerospace-fix-monitors --check   say whether it is stale and change nothing
+#
+# sketchybar runs it on wake, on display change and whenever the bar reloads
+# (see sketchybarrc), and alt-shift-; then m runs it with --force (see
+# aerospace.toml). What it did is in ~/Library/Logs/aerospace-fix-monitors.log.
+#
+# Remove this, the sketchybar item and the key once AeroSpace fixes the cache.
+
+set -uo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+log="$HOME/Library/Logs/aerospace-fix-monitors.log"
+lock="${TMPDIR:-/tmp}/aerospace-fix-monitors.lock"
+stamp="${TMPDIR:-/tmp}/aerospace-fix-monitors.last"   # when it last restarted
+mode="${1:-}"
+why="${SENDER:-manual}"   # sketchybar passes the event name in SENDER
+
+say() { printf '%s %s: %s\n' "$(date '+%F %T')" "$why" "$*" >>"$log"; [[ -t 1 ]] && echo "$*"; return 0; }
+
+# Stale means: a workspace sits on a monitor whose name is not among the
+# displays AeroSpace itself lists as connected. Prints the stale names.
+stale_monitors() {
+  local live cached
+  live="$(aerospace list-monitors --format '%{monitor-name}' 2>/dev/null)" || return 2
+  cached="$(aerospace list-workspaces --all --format '%{monitor-name}' 2>/dev/null | sort -u)" || return 2
+  [[ -n "$live" && -n "$cached" ]] || return 2
+  local found=1 name
+  while IFS= read -r name; do
+    [[ -n "$name" ]] || continue
+    grep -Fxq -- "$name" <<<"$live" || { echo "$name"; found=0; }
+  done <<<"$cached"
+  return $found
+}
+
+if [[ "$mode" == "--check" ]]; then
+  if names="$(stale_monitors)"; then
+    echo "stale: AeroSpace still has workspaces on $(paste -sd, - <<<"$names")"
+    exit 1
+  fi
+  echo "ok: AeroSpace's monitors match the connected displays"
+  exit 0
+fi
+
+# The restart outlives whoever started this. AeroSpace starts it from the key
+# and is then killed; sketchybar starts it on wake and is reloaded by
+# AeroSpace's startup commands. So the work runs in a session of its own.
+if [[ "$mode" != "--worker" ]]; then
+  /usr/bin/perl -e 'use POSIX; exit 0 if fork; POSIX::setsid(); exec @ARGV' \
+    "$0" --worker "$mode" </dev/null >/dev/null 2>&1
+  exit 0
+fi
+mode="${2:-}"
+
+# One at a time: wake and display change often arrive together.
+if ! mkdir "$lock" 2>/dev/null; then
+  # A lock left by a run that died is cleared after a minute.
+  if [[ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
+    rmdir "$lock" 2>/dev/null; mkdir "$lock" 2>/dev/null || exit 0
+  else
+    exit 0
+  fi
+fi
+trap 'rmdir "$lock" 2>/dev/null' EXIT
+
+# Keep the log short.
+if [[ -f "$log" && "$(wc -l <"$log")" -gt 400 ]]; then
+  tail -200 "$log" >"$log.tmp" && mv "$log.tmp" "$log"
+fi
+
+if [[ "$mode" != "--force" ]]; then
+  # Right after a display change AeroSpace may not have caught up yet, and it
+  # does fix the ordinary cases itself. Only a mismatch that persists counts.
+  sleep 2
+  stale_monitors >/dev/null; first=$?
+  [[ $first -eq 2 ]] && exit 0          # AeroSpace is not running
+  if [[ $first -ne 0 ]]; then say "monitors ok"; exit 0; fi
+  sleep 2
+  names="$(stale_monitors)" || { say "monitors ok (settled by itself)"; exit 0; }
+  # AeroSpace reloads sketchybar when it starts, which runs this again. If a
+  # restart did not cure it, another will not either, so never loop.
+  if [[ -n "$(find "$stamp" -mmin -2 2>/dev/null)" ]]; then
+    say "still stale on $(paste -sd, - <<<"$names") just after a restart; leaving it alone"
+    exit 1
+  fi
+  say "stale: workspaces still on $(paste -sd, - <<<"$names"); restarting AeroSpace"
+else
+  say "restart asked for"
+fi
+touch "$stamp"
+
+# A restart puts every window on one workspace, so note where they are now.
+windows="$(aerospace list-windows --all --format '%{window-id} %{workspace}' 2>/dev/null)"
+focused="$(aerospace list-workspaces --focused 2>/dev/null)"
+count="$(grep -c . <<<"$windows")"
+
+killall AeroSpace 2>/dev/null
+for _ in $(seq 25); do pgrep -x AeroSpace >/dev/null || break; sleep 0.2; done
+pgrep -x AeroSpace >/dev/null && killall -9 AeroSpace 2>/dev/null
+
+# `open` hands its own environment to the app, and AeroSpace hands it on to
+# everything it starts. Give it the plain login one, not sketchybar's.
+env -i HOME="$HOME" USER="$USER" LOGNAME="${LOGNAME:-$USER}" SHELL="${SHELL:-/bin/zsh}" \
+  TMPDIR="${TMPDIR:-/tmp}" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+  ${SSH_AUTH_SOCK:+SSH_AUTH_SOCK="$SSH_AUTH_SOCK"} /usr/bin/open -a AeroSpace
+for _ in $(seq 75); do aerospace list-monitors >/dev/null 2>&1 && break; sleep 0.2; done
+if ! aerospace list-monitors >/dev/null 2>&1; then
+  say "AeroSpace did not come back; open it by hand"
+  exit 1
+fi
+# Give it a moment to find the windows that were already open.
+for _ in $(seq 25); do
+  [[ "$(aerospace list-windows --all --count 2>/dev/null || echo 0)" -ge "$count" ]] && break
+  sleep 0.2
+done
+
+moved=0
+while read -r id ws; do
+  [[ -n "$id" && -n "$ws" ]] || continue
+  aerospace move-node-to-workspace --window-id "$id" "$ws" >/dev/null 2>&1 && moved=$((moved + 1))
+done <<<"$windows"
+[[ -z "$focused" ]] || aerospace workspace "$focused" >/dev/null 2>&1
+
+if names="$(stale_monitors)"; then
+  say "restarted, but still stale on $(paste -sd, - <<<"$names")"
+  exit 1
+fi
+say "restarted; $moved of $count windows put back, workspace $focused shown"
