@@ -32,13 +32,17 @@ files inside its home, and rewrites `settings.json` itself. Edit in
 | `config/mods/mono-pane` | Pane header: program, folder, branch, status; split, zoom and close on the focused pane. |
 | `config/mods/mono-status` | Status bar: machine, space, branch, agent counts, Files and Changes toggles. |
 | `config/mods/nav` | Invisible. Handles `ctrl+h/j/k/l` and the panel toggles, and sets the Dock badge to the number of blocked agents. |
-| `config/layouts/main-signa.json` | Herdr's default layout (`main`, cloned at 0.1.21) with the Signa sidebar and the invisible Signa block. |
+| `config/layouts/main-signa.json` | Herdr's default layout (`main`, cloned at 0.1.21) with the Signa sidebar, the invisible Signa block and the invisible `nav` block (local addition, not in the Signa repo). |
 | `config/mods/signa` | [Signa](https://github.com/F0xhopper/signa): each space shows its project's own logo, or two letters. Mine; that repo is the source, this is the installed copy. |
 | `config/mods/sheet-side-signa` | Herdr's shipped sidebar (`sheet-side`, cloned at 0.1.21) with one edit in `spaces.js` so it draws Signa's marks. |
 | `config/mods/live-ports` | Listening ports per space, in the status bar. By VladTemp27, from [herdr-mods](https://github.com/VladTemp27/herdr-mods), Apache-2.0. |
 | `config/mods/markdown-panel` | Markdown viewer and editor. By jlopezlira ([herdr-kanso](https://github.com/jlopezlira/herdr-kanso)) with Johannes Hund's [herdr-md-review](https://github.com/h0ru5/herdr-md-review) changes, Apache-2.0. |
+| `config/mods/recall` | Recent and fuzzy switcher. [herdr-recall](https://github.com/shihyuho/herdr-recall) at `9a10a52`. |
+| `config/mods/find-in-files` | Project text search. [herdr-find-in-files](https://github.com/napalmpapalam/herdr-find-in-files) at `975a203`. |
+| `config/mods/obsidian` | Vault search and note viewer. [herdr-obsidian](https://github.com/cunderw/herdr-obsidian) at `e71e119`. |
+| `config/mods/copy-mode` | Vim-style selection in a terminal. [herdr-copy-mode](https://github.com/willfish/herdr-copy-mode) at `3cacfbc`. |
 
-The two gallery mods are vendored as installed, unformatted, so they can be
+The gallery mods are vendored as installed, unformatted, so they can be
 diffed against upstream. `signa`, `sheet-side-signa` and `main-signa.json` are
 kept as installed too; the Signa repo holds all three and is their source. A
 clone gets no app updates: after one, clone `sheet-side` and `main`
@@ -55,6 +59,12 @@ and that path is where to look.
 | `cmd+shift+h/j/k/l` | Swap the focused pane that way. |
 | `cmd+shift+e` / `cmd+shift+g` | Toggle the Files / Changes panel. |
 | `cmd+shift+m` | Markdown panel. |
+| `cmd+e` | Recall: recent spaces, tabs, panes, agents. |
+| `cmd+shift+f` | Find in Files. |
+| `cmd+shift+o` | Obsidian notes; in it, `cmd+shift+enter` sends a note to an agent (AeroSpace takes `alt+enter`). |
+| `cmd+shift+c` | Copy mode in the focused terminal. |
+| `cmd+alt+1`..`9` | Go to that agent in the sidebar. |
+| `cmd+ctrl+arrows` | Resize the focused pane. |
 | `cmd+ctrl+l` | Next layout (moved off `cmd+shift+l`). |
 | `cmd+h`, `cmd+alt+h` | Unbound, so the window is never hidden by accident. |
 

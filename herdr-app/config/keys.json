@@ -13,6 +13,9 @@
 
     "cmd-n": "space.new",
     "cmd-p": "mod.open:picker",
+    "cmd-e": "mod.open:recall",
+    "cmd-shift-f": "mod.open:find-in-files",
+    "cmd-shift-o": "mod.open:obsidian",
     "cmd-alt-]": "space.next",
     "cmd-alt-[": "space.prev",
     "shift-f2": "space.rename",
@@ -64,8 +67,22 @@
     "cmd-alt-shift-up": "pane.swap:up",
     "cmd-alt-shift-right": "pane.swap:right",
 
+    "cmd-ctrl-left": "pane.resize:left",
+    "cmd-ctrl-down": "pane.resize:down",
+    "cmd-ctrl-up": "pane.resize:up",
+    "cmd-ctrl-right": "pane.resize:right",
+
     "cmd-]": "agent.next",
     "cmd-[": "agent.prev",
+    "cmd-alt-1": "agent.select:1",
+    "cmd-alt-2": "agent.select:2",
+    "cmd-alt-3": "agent.select:3",
+    "cmd-alt-4": "agent.select:4",
+    "cmd-alt-5": "agent.select:5",
+    "cmd-alt-6": "agent.select:6",
+    "cmd-alt-7": "agent.select:7",
+    "cmd-alt-8": "agent.select:8",
+    "cmd-alt-9": "agent.select:9",
 
     "cmd-b": "layout.toggle:sidebar",
     "cmd-shift-e": "nav.files",
@@ -75,6 +92,7 @@
   },
   "terminal": {
     "cmd-f": "terminal.search",
+    "cmd-shift-c": "mod.open:copy-mode",
     "cmd-a": "terminal.select_all",
     "cmd-c": "terminal.copy",
     "cmd-v": "terminal.paste",
@@ -85,5 +103,11 @@
     "cmd-left": "send:\u0001",
     "cmd-right": "send:\u0005",
     "cmd-backspace": "send:\u0015"
+  },
+  "mod:obsidian": {
+    "ctrl-j": "obsidian.next",
+    "ctrl-k": "obsidian.prev",
+    "cmd-shift-enter": "obsidian.send",
+    "cmd-s": "obsidian.save"
   }
 }

@@ -445,6 +445,14 @@
   "preview": "mods/sheet-tabs/preview.svg",
   "floating": [
     {
+      "id": "nav",
+      "content": {
+        "mod": "nav"
+      },
+      "edge": "bottom",
+      "align": "end"
+    },
+    {
       "id": "signa",
       "content": {
         "mod": "signa",
