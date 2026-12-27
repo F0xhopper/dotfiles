@@ -32,7 +32,7 @@ files inside its home, and rewrites `settings.json` itself. Edit in
 | `config/mods/mono-pane` | Pane header: program, folder, branch, status; split, zoom and close on the focused pane. |
 | `config/mods/mono-status` | Status bar: machine, space, branch, agent counts, Files and Changes toggles. |
 | `config/mods/nav` | Invisible. Handles `ctrl+h/j/k/l` and the panel toggles, and sets the Dock badge to the number of blocked agents. |
-| `config/layouts/main-signa.json` | Herdr's default layout (`main`, cloned at 0.1.21) with the Signa sidebar, the invisible Signa block and the invisible `nav` block (local addition, not in the Signa repo). |
+| `config/layouts/main-signa.json` | Herdr's default layout (`main`, cloned at 0.1.21) with the Signa sidebar, the invisible Signa block, and three local additions that are not in the Signa repo: the invisible `nav` block, the Sleeping list (`agent-sleep`) and a 0 px `live-ports` block that keeps the port scan running. |
 | `config/mods/signa` | [Signa](https://github.com/F0xhopper/signa): each space shows its project's own logo, or two letters. Mine; that repo is the source, this is the installed copy. |
 | `config/mods/sheet-side-signa` | Herdr's shipped sidebar (`sheet-side`, cloned at 0.1.21) with one edit in `spaces.js` so it draws Signa's marks. |
 | `config/mods/live-ports` | Listening ports per space, in the status bar. By VladTemp27, from [herdr-mods](https://github.com/VladTemp27/herdr-mods), Apache-2.0. |
@@ -41,6 +41,9 @@ files inside its home, and rewrites `settings.json` itself. Edit in
 | `config/mods/find-in-files` | Project text search. [herdr-find-in-files](https://github.com/napalmpapalam/herdr-find-in-files) at `975a203`. |
 | `config/mods/obsidian` | Vault search and note viewer. [herdr-obsidian](https://github.com/cunderw/herdr-obsidian) at `e71e119`. |
 | `config/mods/copy-mode` | Vim-style selection in a terminal. [herdr-copy-mode](https://github.com/willfish/herdr-copy-mode) at `3cacfbc`. |
+| `config/mods/agent-sleep` | Quits agents idle for an hour and wakes them with their conversation. [herdr-agent-sleep](https://github.com/plopoyop/herdr-agent-sleep) at `056075e`. The delay is app state (`agent-sleep.delay` in `shared.json`), not in these files: on a new machine click "after 5m" in the Sleeping header. Pinned agents never sleep. One local change, `isClaude` in `adapters.js`: agents started before a Claude update report a version number as their name and were skipped. |
+| `config/mods/sessions` | Every past Claude conversation, to resume. [herdr-sessions](https://github.com/JhonZBM/herdr-sessions) at `bb6912b`, with one local change in `main.js` `load()`: temp-folder runs are hidden and the list is capped at 400, since 11,000 rows would not draw. |
+| `config/themes/{washi,bru-espresso,lagom-graphite}.json` | Alternatives to `mono`, from [herdr-washi](https://github.com/edipox/herdr-washi), [herdr-app-bru](https://github.com/kmf/herdr-app-bru) and [herdr-lagom](https://github.com/hasuwini77/herdr-lagom). |
 
 The gallery mods are vendored as installed, unformatted, so they can be
 diffed against upstream. `signa`, `sheet-side-signa` and `main-signa.json` are
@@ -62,6 +65,10 @@ and that path is where to look.
 | `cmd+e` | Recall: recent spaces, tabs, panes, agents. |
 | `cmd+shift+f` | Find in Files. |
 | `cmd+shift+o` | Obsidian notes; in it, `cmd+shift+enter` sends a note to an agent (AeroSpace takes `alt+enter`). |
+| `cmd+shift+r` | Sessions: find and resume a past conversation. |
+| `cmd+shift+u` | Live ports. |
+| `cmd+g` | Lazygit in a split to the right; `q` closes it. |
+| `cmd+alt+w` | Close the space (asks first). |
 | `cmd+shift+c` | Copy mode in the focused terminal. |
 | `cmd+alt+1`..`9` | Go to that agent in the sidebar. |
 | `cmd+ctrl+arrows` | Resize the focused pane. |
